@@ -45,7 +45,7 @@ The two versions still meet over LAN and Tailscale.
 ## Installing (PC)
 
 Once there is a release: install it as the original README below describes, but take the files from
-[this fork's releases](https://github.com/cyclone018/RETUBED-Coop/releases). It **replaces** the original mod
+[this fork's releases](https://github.com/cyclone018/RETUBED-Coop-Cross/releases). It **replaces** the original mod
 (it uses the same plugin ID and the same settings and saves). Don't install both.
 
 ## Installing (Quest)
