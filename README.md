@@ -1,4 +1,92 @@
-# H3VR2 RETUBED Multiplayer
+# RETUBED-Coop: Condiment cross-play fork
+
+An **unofficial fork** of [LionManOfGod's RETUBED-Coop](https://github.com/LionManOfGod/RETUBED-Coop),
+the multiplayer mod for [RETUBED](https://github.com/TimBuckrue/RETUBED). It exists for one reason: so PC
+players can play **over the internet with Quest players**.
+
+Quest players run the game with [Condiment Standalone](https://github.com/cyclone018/Condiment-Standalone)
+and the *RETUBED Co-op (Quest port)* mod from its Mods tab. That port is converted from this same code,
+so a Quest player and a PC player share one room.
+
+> This fork is not made, endorsed or supported by LionManOfGod, by the author of RETUBED or by the game's developers.
+> Report problems with it here, not to the original project.
+
+## Why a fork
+
+Upstream's internet rooms run on Epic Online Services, under **the original author's Epic product**. We didn't
+want to put Quest players on someone else's product without asking, so this fork uses **its own Epic product**.
+
+That has one consequence:
+
+| You play with | Use |
+| --- | --- |
+| PC players on the original mod, over the internet | The original mod |
+| Quest players (or PC players on this fork), over the internet | **This fork** |
+| Anyone on your LAN or over Tailscale | Either: those don't go through Epic |
+
+Rooms opened with this fork don't show up for players on the original mod, and the other way round.
+The two versions still meet over LAN and Tailscale.
+
+## What is different from upstream
+
+- **Epic product:** internet rooms, the room browser and friend codes run on this fork's own Epic product.
+- **Nothing else, on purpose.** Gameplay, saves, the protocol and the network code stay as upstream has them,
+  so this fork can follow upstream releases closely and the Quest port stays compatible.
+
+## Status
+
+**Work in progress. There is no release yet.**
+
+- Epic internet rooms between the PC fork and the Quest port are being built and tested.
+- LAN play between PC (original mod) and Quest already works with the Quest port.
+- Until this fork's package points at this repository, the launcher's **update from GitHub** would replace
+  a fork build with the original mod. Don't update a fork build that way.
+
+## Installing (PC)
+
+Once there is a release: install it as the original README below describes, but take the files from
+[this fork's releases](https://github.com/cyclone018/RETUBED-Coop/releases). It **replaces** the original mod
+(it uses the same plugin ID and the same settings and saves). Don't install both.
+
+## Installing (Quest)
+
+1. Patch the game with [Condiment Standalone](https://github.com/cyclone018/Condiment-Standalone).
+2. In its **Mods** tab, install **RETUBED Co-op (Quest port)**.
+
+## Building
+
+Build as upstream does (`scripts/Build.ps1`, see below). Internet play needs two things that are **never
+committed** to this repository:
+
+- Epic's EOS SDK (C#), from the Epic developer portal.
+- The product's keys, in a file `epic-keys.txt`:
+
+```
+ProductId=...
+SandboxId=...
+DeploymentId=...
+ClientId=...
+ClientSecret=...
+```
+
+Put both in one folder (the SDK unpacked as `eos-*`) and set `RETUBED_COOP_EPIC` to it, or put them in
+`<repo>-private`. The client policy must be **Peer2Peer**, never a trusted server. Without the SDK and keys
+the build still works, with LAN and Tailscale only.
+
+## License and credits
+
+- RETUBED-Coop is © 2026 LionManOfGod, under the [MIT License](LICENSE). This fork keeps that license and notice.
+- Releases include the Concentus voice codec under [its own license](package/THIRD-PARTY-NOTICES.txt).
+- RETUBED is by TimBuckrue. This project doesn't distribute the game or RETUBED.
+
+---
+
+# Original README (upstream)
+
+Everything below is upstream's README, unchanged. Where it says "Epic", read "this fork's Epic product"
+for fork builds.
+
+## H3VR2 RETUBED Multiplayer
 
 Play [RETUBED](https://github.com/TimBuckrue/RETUBED) in VR with a friend.
 Meet in the Hub, gear up together and follow the host into a facility.
