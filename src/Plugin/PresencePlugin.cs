@@ -425,7 +425,7 @@ namespace RetubedCoop
             if (CampaignTravel.ShuffleAssembly is System.Reflection.Assembly shuffle)
                 identity += "/Shuffle/" + shuffle.ManifestModule.ModuleVersionId;
             if (menuShops) identity += "/HostShops";
-            return RoomBrowser.Build(identity, game);
+            return CrossPlay.Apply(RoomBrowser.Build(identity, game));
         }
 
         private bool sandboxReturn, returned, successfulReturn, testingWipe;

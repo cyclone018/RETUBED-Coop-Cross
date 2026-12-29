@@ -498,7 +498,7 @@ namespace RetubedCoop
                     return;
                 }
                 var (room, wire) = rooms[0];
-                if (!room.Compatible) { Entry = Step.Failed; Fail(RoomBrowser.Differs(build, room.Theirs, true), null); return; }
+                if (!room.Compatible) { CrossPlay.Learn(room.Theirs, build); Entry = Step.Failed; Fail(RoomBrowser.Differs(build, room.Theirs, true), null); return; }
                 room.Selector = selector;
                 Join(room, wire, false);
             });

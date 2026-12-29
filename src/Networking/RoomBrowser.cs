@@ -84,6 +84,7 @@ namespace RetubedCoop
                 if (n != ReplySize || peer.Port != HubDiscovery.Port || !Network.Allows(peer.Address) ||
                     PosePacket.Read(buffer, 0) != Magic || PosePacket.Read(buffer, 12) != PosePacket.Read(request, 12)) continue;
                 bool compatible = PosePacket.Read(buffer, 4) == PosePacket.Read(request, 4);
+                if (!compatible) CrossPlay.Learn(PosePacket.Read(buffer, 4), PosePacket.Read(request, 4));
                 uint selector = PosePacket.Read(buffer, 8), players = PosePacket.Read(buffer, 16);
                 if (compatible && (selector < 10000 || selector > 99999 || players < 1 || players > PoseSession.MaxPeers)) continue;
                 var room = Rooms.Find(r => r.Address.Equals(peer.Address));

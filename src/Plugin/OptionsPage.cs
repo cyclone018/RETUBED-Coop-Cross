@@ -47,6 +47,9 @@ namespace RetubedCoop
                 row.SetValues(label, "Off", "On", () => setting.Value ? 1 : 0);
                 row.OnChange.AddListener(value => setting.Value = value);
             }
+            var cross = page.PortAddRow(Key, page.PortTogglePrefab);
+            cross.SetValues("Cross-play (match the host's build)", "Off", "On", () => CrossPlay.Match.Value ? 1 : 0);
+            cross.OnChange.AddListener(value => CrossPlay.Match.Value = value);
             var button = page.PortAddRow(Key, page.PortSettingButtonPrefab);
             mic = button.GetComponentInChildren<TMP_Text>(true);
             button.onClick.AddListener(() =>

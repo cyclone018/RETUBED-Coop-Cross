@@ -55,7 +55,7 @@ namespace RetubedCoop
             if (network != null && (!network.Bind.Equals(bind) || (!hosting && !network.Allows(target))))
                 throw new ArgumentException("Unknown private room endpoint.");
             destination = new IPEndPoint(network != null || carrier != null ? target ?? bind :
-                IPAddress.IsLoopback(bind) ? IPAddress.Loopback : IPAddress.Broadcast, Port);
+                IPAddress.IsLoopback(bind) ? IPAddress.Loopback : hosting ? IPAddress.Broadcast : CrossPlay.LanTarget ?? IPAddress.Broadcast, Port);
             socket = carrier ?? new UdpLink(new IPEndPoint(bind, hosting ? Port : 0), !hosting && network == null);
             if (hosting) this.session = session.ToByteArray();
             else
@@ -127,7 +127,7 @@ namespace RetubedCoop
             var guest = Slice(12, RoomExchange.NonceSize);
             if (type == Hello && length == Head + RoomExchange.PublicSize)
             {
-                if (PosePacket.Read(buffer, 4) != build) { Send(Message(Mismatch, guest), source); return; }
+                if (PosePacket.Read(buffer, 4) != build) { CrossPlay.Learn(PosePacket.Read(buffer, 4), build); Send(Message(Mismatch, guest), source); return; }
                 var peer = peers.Find(p => p.Address.Equals(source) && RoomExchange.Same(p.GuestNonce, guest, 0, guest.Length));
                 if (peer != null)
                 {
@@ -192,6 +192,7 @@ namespace RetubedCoop
             {
                 // LAN rooms share this port. Keep listening for a compatible host.
                 uint theirs = PosePacket.Read(buffer, 4);
+                CrossPlay.Learn(theirs, build);
                 if (theirs != build)
                 {
                     BuildMismatch = true;
