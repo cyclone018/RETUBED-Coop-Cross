@@ -30,14 +30,23 @@ The two versions still meet over LAN and Tailscale.
 ## What is different from upstream
 
 - **Epic product:** internet rooms, the room browser and friend codes run on this fork's own Epic product.
-- **Nothing else, on purpose.** Gameplay, saves, the protocol and the network code stay as upstream has them,
-  so this fork can follow upstream releases closely and the Quest port stays compatible.
+- **Cross-play switch:** a PC and a Quest never run the same game build, and a room refuses another build. The
+  first join tells this game the host's build; with **Co-op settings → Cross-play** on, the next join uses it. Only
+  that check is passed: where the two games really differ, expect desyncs. Settings live in
+  `BepInEx\config\condiment.retubedcoop.crossplay.cfg` (the Quest port uses the same file), which also has
+  **LAN host address** for joining a LAN host directly when broadcasts don't get through.
+- **A player on a borrowed build never takes the room over** ("Best PC runs the room"): such a move fails and
+  ends the Hub session.
+- **Tailscale only when you pick it:** Automatic tries the internet, then LAN.
+- **Everything else stays as upstream has it**, so this fork can follow upstream releases closely and the Quest
+  port stays compatible.
 
 ## Status
 
-**Work in progress. There is no release yet.**
+Releases are on the [Releases page](https://github.com/cyclone018/RETUBED-Coop-Cross/releases). Tested: a PC on
+this fork and Quests on the port in one room, over the internet and over LAN with Cross-play on.
 
-- Epic internet rooms between the PC fork and the Quest port are being built and tested.
+- Co-op runs are Campaign only, as upstream has them: Free Play and the other modes need you alone.
 - LAN play between PC (original mod) and Quest already works with the Quest port.
 - Until this fork's package points at this repository, the launcher's **update from GitHub** would replace
   a fork build with the original mod. Don't update a fork build that way.
@@ -383,8 +392,8 @@ last commands. Keep the PowerShell window open while playing.
 At the multiplayer screen beside the central respawner, point with the
 right controller tip and squeeze the trigger. Release between selections.
 
-The station uses the internet by default. If Epic does not answer it uses Tailscale when that is installed
-and connected, and LAN otherwise. **Network** changes it, and your choice is remembered.
+The station uses the internet by default. If Epic does not answer it uses LAN. Tailscale is used only when you
+choose it under **Network**. **Network** changes it, and your choice is remembered.
 
 - **Internet** — Nothing to install or sign in to, and no router settings. **Host** asks who can join.
   **Public** puts the room in everybody's server browser under your name. **Friends** shows it only to people you added.
