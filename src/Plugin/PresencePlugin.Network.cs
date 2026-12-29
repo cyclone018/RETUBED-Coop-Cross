@@ -18,13 +18,14 @@ namespace RetubedCoop
         private bool networkChosen, defaultTried;
         private long nextDefaultCheck;
 
-        // Rooms use Tailscale unless the player picks LAN. While Tailscale is not ready the
-        // station stays on LAN and looks again now and then.
+        // Automatic tries the internet, then LAN. Tailscale is used only when the player picks it (the Network
+        // page, or "Play over = Tailscale"): while it is not ready the station stays on LAN and looks again now and then.
         private void DefaultNetwork(long now)
         {
             if (smoke || ownTrial != null && !NetworkTrial && !EpicTrial || networkChosen || privateRoom != null || internet) return;
             if (networkChoice.Value == Networks.LAN) { networkChosen = true; return; }
             if (TryInternet(now)) return;
+            if (networkChoice.Value != Networks.Tailscale) { networkChosen = true; return; }
             if (defaultCheck == null)
             {
                 if (now < nextDefaultCheck || !NetworkIdle || !station.Front || !TailnetClient.Installed || EpicTrial) return;
@@ -46,7 +47,9 @@ namespace RetubedCoop
 
         // The first answer takes a moment. Until then a room could open on the wrong network.
         private bool DefaultPending => !smoke && (ownTrial == null || NetworkTrial || EpicTrial) && !networkChosen && !defaultTried &&
-            privateRoom == null && !internet && (InternetPending || TailnetClient.Installed);
+            privateRoom == null && !internet && (InternetPending || TailscaleChosen);
+
+        private bool TailscaleChosen => TailnetClient.Installed && networkChoice.Value == Networks.Tailscale;
 
         private void SelectNetwork(PrivateRoom room, bool epic = false)
         {

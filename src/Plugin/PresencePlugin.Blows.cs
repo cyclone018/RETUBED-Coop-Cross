@@ -63,7 +63,7 @@ namespace RetubedCoop
             bestHost = Config.Bind("Network", "Best PC runs the room", true, "In the Hub the room moves by itself to the PC with the best connection and speed. Whoever opened it keeps leading it. Off: rooms you open stay on your PC, and other players' rooms never move to it. Never for public rooms.");
             nameTags = Config.Bind("Looks", "Name tags", true, "Shows the other players' names in green on their foreheads. The Co-op page of the wrist menu changes this too.");
             ownFigure = Config.Bind("Looks", "See your own body", false, "Shows your own body and clothes when you look down, without the head. The Co-op page of the wrist menu changes this too.");
-            networkChoice = Config.Bind("Network", "Play over", Networks.Automatic, "Automatic tries the internet, then Tailscale, then LAN. The Network button on the multiplayer screen changes this too.");
+            networkChoice = Config.Bind("Network", "Play over", Networks.Automatic, "Automatic tries the internet, then LAN. Tailscale only when picked here or on the Network page. The Network button on the multiplayer screen changes this too.");
             foreach (var (use, name, what) in new[]
             {
                 (Sharing.Stash, "Open my stash", "look in your stash, take things out and put things in"),

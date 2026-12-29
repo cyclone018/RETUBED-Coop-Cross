@@ -11,12 +11,12 @@ namespace RetubedCoop
     // players kept of this player's things.
     internal sealed class HubSettings : IDisposable
     {
-        internal const int FriendlyFire = 0, GetBack = 1, Back = 2, Newer = 3, Older = 4, FirstItem = 5, Rows = 4;
+        internal const int FriendlyFire = 0, GetBack = 1, Back = 2, Newer = 3, Older = 4, FirstItem = 5, Rows = 4, CrossPlayRow = FirstItem + Rows;
         private const float Gap = 14;
         private readonly RectTransform root;
-        private readonly Image[] buttons = new Image[FirstItem + Rows];
-        private GameObject check;
-        private TextMeshProUGUI note;
+        private readonly Image[] buttons = new Image[FirstItem + Rows + 1];
+        private GameObject check, crossCheck;
+        private TextMeshProUGUI note, crossNote;
         private readonly TextMeshProUGUI[] names = new TextMeshProUGUI[Rows], from = new TextMeshProUGUI[Rows];
         private readonly TextMeshProUGUI title, count, hint, scope;
         private int page;
@@ -32,7 +32,7 @@ namespace RetubedCoop
         internal TakenItems.Entry At(int action)
         {
             int index = Taken.Count - 1 - (page * Rows + action - FirstItem); // The latest first.
-            return action >= FirstItem && index >= 0 && index < Taken.Count ? Taken[index] : null;
+            return action >= FirstItem && action < CrossPlayRow && index >= 0 && index < Taken.Count ? Taken[index] : null;
         }
 
         internal HubSettings(Transform station)
@@ -45,8 +45,10 @@ namespace RetubedCoop
             root.position = station.position - station.right * (half + Gap * root.localScale.x) - root.right * half;
             title = HubStyle.Label(root, 6, 236, 430, 50, "", 34, Color.white, false, TextAlignmentOptions.Left);
             scope = HubStyle.Label(root, 0, 60, 440, 30, "Who may use your things? Choose beside your vendo.", 19, HubStyle.Soft, false, TextAlignmentOptions.Left);
-            Switch(-4, "Friendly fire");
-            Button(GetBack, 0, -78, 448, 50, out count);
+            Switch(FriendlyFire, 33, "Friendly fire", out check, out note);
+            // Cross-play (CrossPlay.cs): join a host with another game build, such as a Quest on the Condiment port.
+            Switch(CrossPlayRow, -45, "Cross-play", out crossCheck, out crossNote);
+            Button(GetBack, 0, -119, 448, 50, out count);
             for (int i = 0; i < Rows; i++)
             {
                 Button(FirstItem + i, 0, 150 - i * 78, 448, 70, out names[i]);
@@ -77,10 +79,10 @@ namespace RetubedCoop
         }
 
         // The same box and blue tick as Repopulation and Weather on the facility's screen.
-        private void Switch(float y, string name)
+        private void Switch(int index, float y, string name, out GameObject check, out TextMeshProUGUI note)
         {
-            buttons[FriendlyFire] = HubStyle.Box(root, name, 0, y, 448, 70, HubStyle.Row);
-            var row = buttons[FriendlyFire].transform;
+            buttons[index] = HubStyle.Box(root, name, 0, y, 448, 70, HubStyle.Row);
+            var row = buttons[index].transform;
             HubStyle.Label(row, 30, 13, 356, 34, name, 25, Color.white, false, TextAlignmentOptions.Left);
             note = HubStyle.Label(row, 30, -15, 356, 28, "", 18, HubStyle.Soft, false, TextAlignmentOptions.Left);
             HubStyle.Box(row, "Box", -190, 0, 48, 48, HubStyle.Frame, HubStyle.Outline);
@@ -98,8 +100,12 @@ namespace RetubedCoop
             if (Taken.Count == 0) list = false;
             title.text = list ? "Get back" : "Co-op settings";
             check.SetActive(Fire);
-            root.sizeDelta = new Vector2(480, list ? 540 : 270);
-            title.rectTransform.anchoredPosition = new Vector2(6, list ? 236 : 100);
+            bool cross = CrossPlay.Match.Value;
+            crossCheck.SetActive(cross);
+            crossNote.text = cross ? "Joins hosts with another game build." : "Only hosts with this exact build.";
+            root.sizeDelta = new Vector2(480, list ? 540 : 344);
+            title.rectTransform.anchoredPosition = new Vector2(6, list ? 236 : 137);
+            scope.rectTransform.anchoredPosition = new Vector2(0, 97);
             note.text = FireLocked ? "The host decides this." : Fire ? "Players can hurt each other." : "Teammates cannot hurt each other.";
             count.text = $"Get back   ({Taken.Count})";
             hint.text = Message ?? "Others kept these. Take them back, and they lose them.";
@@ -108,7 +114,7 @@ namespace RetubedCoop
             for (int i = 0; i < buttons.Length; i++)
             {
                 var entry = At(i);
-                buttons[i].gameObject.SetActive(i < GetBack ? !list : i == GetBack ? !list && Taken.Count != 0 : list && (i == Back || (i == Newer ? page > 0 : i == Older ? page < pages - 1 : entry != null)));
+                buttons[i].gameObject.SetActive(i == CrossPlayRow ? !list : i < GetBack ? !list : i == GetBack ? !list && Taken.Count != 0 : list && (i == Back || (i == Newer ? page > 0 : i == Older ? page < pages - 1 : entry != null)));
                 buttons[i].color = !Enabled(i) ? HubStyle.Off : pointer.Over(i) ? HubStyle.Hover : HubStyle.Row;
                 if (i < FirstItem || entry == null) continue;
                 names[i - FirstItem].text = entry.Name;
@@ -127,6 +133,7 @@ namespace RetubedCoop
 
         private int Press(int index)
         {
+            if (index == CrossPlayRow) { CrossPlay.Match.Value = !CrossPlay.Match.Value; Draw(); return -1; }
             if (index is GetBack or Back) { list = index == GetBack; page = 0; Message = null; }
             else if (index == Newer) page--;
             else if (index == Older) page++;

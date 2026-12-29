@@ -14,7 +14,7 @@ namespace RetubedCoop
         // again each time also picks up newly shared PCs.
         private void UpdateRooms(long now)
         {
-            station.Browse = !smoke && (internet || (ownTrial != null ? privateRoom != null : TailnetClient.Installed));
+            station.Browse = !smoke && (internet || (ownTrial != null ? privateRoom != null : privateRoom != null || TailscaleChosen));
             if (!(station.RoomPage || roomPage?.Open == true && station.Browse) || !NetworkIdle)
             {
                 CloseRooms();
