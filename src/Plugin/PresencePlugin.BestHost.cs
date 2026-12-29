@@ -79,7 +79,7 @@ namespace RetubedCoop
             session.OwnPace = BestHostTrial ? ownTrial == "host" ? 3000u : 1000u : pace.IsCompleted ? pace.Result : 0;
             session.OwnFrame = BestHostTrial ? 14 : (uint)Mathf.RoundToInt(frameMs);
             session.OwnCalm = Calm(now);
-            session.OwnStays = !bestHost.Value;
+            session.OwnStays = !bestHost.Value || CrossPlay.Matching;
             session.OwnKnowsAll = session.Tracks.Keys.All(id => Friendship.Is(session, id));
             if (guest)
             {

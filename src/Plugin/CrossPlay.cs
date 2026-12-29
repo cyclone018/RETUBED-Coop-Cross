@@ -40,6 +40,10 @@ namespace RetubedCoop
                 "address here (e.g. 192.168.1.20) to ask it directly. Empty: broadcast.");
         }
 
+        /// True while this game uses another build's fingerprint. Such a player never takes the room over (best host):
+        /// a room moved onto it would carry the borrowed build, and the move fails.
+        internal static bool Matching { get; private set; }
+
         /// The "Match the host" switch, for the Co-op settings page.
         internal static ConfigEntry<bool> Match { get { Init(); return match; } }
 
@@ -60,8 +64,9 @@ namespace RetubedCoop
             {
                 Init();
                 if (own != loggedOwn) { loggedOwn = own; log.LogInfo($"this game's room fingerprint is {own:X8}"); }
-                if (match.Value && uint.TryParse(host.Value.Trim(), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint theirs) && theirs != 0)
-                    return theirs;
+                uint theirs = 0;
+                Matching = match.Value && uint.TryParse(host.Value.Trim(), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out theirs) && theirs != 0 && theirs != own;
+                if (Matching) return theirs;
             }
             catch (Exception e) { log?.LogWarning("cross-play: " + e.Message); }
             return own;
